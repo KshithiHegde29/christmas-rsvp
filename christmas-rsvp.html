@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Party RSVP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--pine:#0f2e24;--pine2:#164233;--berry:#c8102e;--snow:#f7f9fb;--gold:#e8b84a;--ink:#10201a;--mute:#566a61;--line:#d9e2dd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pine);background-image:radial-gradient(circle at 20% 0,#1d5a43 0,transparent 45%);color:var(--ink);font-family:Nunito,system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:600px;margin:0 auto;padding:0 16px 56px}
+/* gift tag header: the one bold moment */
+.tagwrap{display:flex;flex-direction:column;align-items:center;padding-top:8px}
+.string{width:3px;height:56px;background:var(--gold)}
+.tag{position:relative;background:var(--snow);width:100%;max-width:420px;padding:34px 26px 26px;clip-path:polygon(10% 0,90% 0,100% 12%,100% 100%,0 100%,0 12%);text-align:center;transform:rotate(-1.5deg)}
+.tag::before{content:"";position:absolute;top:12px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--pine);box-shadow:inset 0 0 0 3px var(--gold)}
+.to{font-family:Fraunces,Georgia,serif;font-weight:600;color:var(--mute);margin:10px 0 0}
+h1{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:2.3rem;line-height:1.05;margin:6px 0 10px;color:var(--berry)}
+.when{font-weight:700;margin:0}
+.where{color:var(--mute);margin:2px 0 0}
+.quip{color:var(--snow);text-align:center;margin:22px 0 6px;font-style:italic;opacity:.9}
+.card{background:var(--snow);border-radius:18px;padding:20px;margin:16px 0}
+.card h2{font-family:Fraunces,Georgia,serif;font-size:1.3rem;margin:0 0 2px;color:var(--pine)}
+.hint{color:var(--mute);font-size:.9rem;margin:0 0 6px}
+.q{display:block;font-weight:700;margin:16px 0 6px}
+input[type=text],textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+input[type=text]:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+textarea{min-height:68px;resize:vertical}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{cursor:pointer}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts span{display:inline-block;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff}
+.opts input:checked+span{background:var(--berry);border-color:var(--berry);color:#fff}
+.opts input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--berry)}
+.scale{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mute)}
+#santaBox,.hide{display:none}
+#santaBox{margin-top:10px;padding:12px;border-radius:12px;background:#fff;border:2px dashed var(--berry)}
+#santaBox a{color:var(--berry);font-weight:700}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:14px 18px;background:var(--berry);color:#fff;width:100%;margin-top:6px;font-size:1.05rem}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#err{color:#b00020;font-weight:700;margin:10px 0 0;min-height:1.2em}
+#thanks{display:none;text-align:center}
+#thanks h2{font-size:1.7rem;color:var(--berry)}
+.hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tagwrap">
+    <div class="string"></div>
+    <div class="tag">
+      <p class="to">To: you. From: [Host name]</p>
+      <h1>Christmas Party, with Games</h1>
+      <p class="when">[Day, Date] at [Time]</p>
+      <p class="where">[Address / Location]</p>
+    </div>
+  </div>
+  <p class="quip">Good food. Terrible sweaters. A medal ceremony nobody asked for.</p>
+
+  <form id="f" autocomplete="off">
+    <div class="card">
+      <h2>First things first</h2>
+      <label class="q" for="name">Your name</label>
+      <input type="text" id="name" name="name" required placeholder="So the medals get engraved correctly">
+      <label class="q">Are you in?</label>
+      <div class="opts">
+        <label><input type="radio" name="attending" value="Yes, obviously"><span>🎉 Yes, obviously</span></label>
+        <label><input type="radio" name="attending" value="Maybe, convince me"><span>🤔 Maybe, convince me</span></label>
+        <label><input type="radio" name="attending" value="Can't make it"><span>😢 Can’t make it</span></label>
+      </div>
+      <input type="text" class="hp" name="website" tabindex="-1" aria-hidden="true">
+    </div>
+
+    <div id="more">
+      <div class="card">
+        <h2>The potluck</h2>
+        <p class="hint">Bring something. Anything. Your future self will thank you.</p>
+        <label class="q">What are you bringing?</label>
+        <div class="opts">
+          <label><input type="radio" name="category" value="Savoury"><span>🥘 Savoury</span></label>
+          <label><input type="radio" name="category" value="Sweet"><span>🍪 Sweet</span></label>
+          <label><input type="radio" name="category" value="Drinks"><span>🥤 Drinks</span></label>
+          <label><input type="radio" name="category" value="Surprise me"><span>🎲 Surprise me</span></label>
+        </div>
+        <input type="text" name="dish" style="margin-top:8px" placeholder="The actual dish (or “my famous nothing”)">
+        <label class="q" for="diet">Allergies or dietary needs</label>
+        <input type="text" id="diet" name="dietary" placeholder="Or “none, I eat everything”">
+      </div>
+
+      <div class="card">
+        <h2>Secret Santa</h2>
+        <p class="hint">$25 budget. Everyone gets matched with someone new.</p>
+        <div class="opts">
+          <label><input type="radio" name="santa" value="Yes"><span>🎅 I’m in</span></label>
+          <label><input type="radio" name="santa" value="No"><span>🙅 Not this year</span></label>
+        </div>
+        <div id="santaBox">Great! Sign up for the gift exchange and add your wish list here:<br>
+          <a id="elfLink" href="#" target="_blank" rel="noopener">Join on Elfster</a></div>
+      </div>
+
+      <div class="card">
+        <h2>The fun bit</h2>
+        <p class="hint">Optional, but the best answers may win an award.</p>
+        <label class="q">Ugly sweater commitment</label>
+        <div class="opts">
+          <label><input type="radio" name="sweater" value="Full tragedy"><span>🧶 Full tragedy</span></label>
+          <label><input type="radio" name="sweater" value="Subtle festive"><span>✨ Subtle festive</span></label>
+          <label><input type="radio" name="sweater" value="I refuse"><span>😎 I refuse</span></label>
+        </div>
+        <label class="q" for="comp">How competitive are you?</label>
+        <input type="range" id="comp" name="competitive" min="1" max="10" value="5">
+        <div class="scale"><span>1 · here for snacks</span><b id="compv">5</b><span>10 · I will cheat</span></div>
+        <label class="q">Your role at the party</label>
+        <div class="opts">
+          <label><input type="radio" name="role" value="Snack inspector"><span>🧐 Snack inspector</span></label>
+          <label><input type="radio" name="role" value="Photographer"><span>📸 Photographer</span></label>
+          <label><input type="radio" name="role" value="Game referee"><span>🏅 Game referee</span></label>
+          <label><input type="radio" name="role" value="Agent of chaos"><span>🌪️ Agent of chaos</span></label>
+        </div>
+        <label class="q" for="take">Your hottest Christmas take</label>
+        <input type="text" id="take" name="hot_take" placeholder="e.g. Die Hard is a Christmas movie. Defend it.">
+        <label class="q" for="fact">One fun fact nobody here knows about you</label>
+        <input type="text" id="fact" name="fun_fact" placeholder="Used in a “who is it?” game. Make it good.">
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="q" for="note" style="margin-top:0">Anything else? (plus one, a ride, confessions)</label>
+      <textarea id="note" name="notes"></textarea>
+      <p id="err" role="alert"></p>
+      <button type="submit" id="go">Send my RSVP 🎁</button>
+    </div>
+  </form>
+
+  <div class="card" id="thanks">
+    <h2 id="tt">You’re on the Nice List! 🎅</h2>
+    <p id="tm">Got it. See you there!</p>
+  </div>
+</div>
+
+<script>
+// ===== EDIT THESE TWO LINES =====
+var SCRIPT_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+var ELFSTER_URL = "PASTE_YOUR_ELFSTER_LINK_HERE";
+// ================================
+var $ = function (s) { return document.querySelector(s); };
+var f = $("#f");
+$("#elfLink").href = ELFSTER_URL;
+function val(n){ var r = f.querySelector('input[name="'+n+'"]:checked'); return r ? r.value : ""; }
+$("#comp").addEventListener("input", function(){ $("#compv").textContent = this.value; });
+f.querySelectorAll('input[name="santa"]').forEach(function(r){
+  r.addEventListener("change", function(){ $("#santaBox").style.display = val("santa") === "Yes" ? "block" : "none"; });
+});
+f.querySelectorAll('input[name="attending"]').forEach(function(r){
+  r.addEventListener("change", function(){ $("#more").style.display = val("attending") === "Can't make it" ? "none" : "block"; });
+});
+f.addEventListener("submit", function(e){
+  e.preventDefault();
+  $("#err").textContent = "";
+  if (f.website.value) return; // honeypot: bots only
+  if (!f.name.value.trim() || !val("attending")) { $("#err").textContent = "Add your name and tell us if you’re coming."; return; }
+  var data = {
+    name: f.name.value.trim(), attending: val("attending"),
+    category: val("category"), dish: f.dish.value.trim(), dietary: f.dietary.value.trim(),
+    santa: val("santa"), sweater: val("sweater"), competitive: f.competitive.value,
+    role: val("role"), hot_take: f.hot_take.value.trim(), fun_fact: f.fun_fact.value.trim(),
+    notes: f.notes.value.trim()
+  };
+  var b = $("#go"); b.disabled = true; b.textContent = "Wrapping it up…";
+  // text/plain avoids a CORS preflight, which Apps Script can't answer
+  fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) })
+    .then(function(){
+      f.style.display = "none"; $("#thanks").style.display = "block";
+      if (data.attending === "Can't make it") { $("#tt").textContent = "We’ll miss you! 🎄"; $("#tm").textContent = "Thanks for letting us know."; }
+      else if (data.santa === "Yes") { $("#tm").innerHTML = 'Got it. Don’t forget to <a href="' + ELFSTER_URL + '" target="_blank" rel="noopener">join the Secret Santa on Elfster</a>.'; }
+      window.scrollTo(0, 0);
+    })
+    .catch(function(){ b.disabled = false; b.textContent = "Send my RSVP 🎁"; $("#err").textContent = "That didn’t send. Check your connection and try again."; });
+});
+</script>
+</body>
+</html>
