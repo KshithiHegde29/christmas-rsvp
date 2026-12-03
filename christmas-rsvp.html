@@ -2,185 +2,388 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e5b45">
 <title>Christmas Party RSVP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--pine:#0f2e24;--pine2:#164233;--berry:#c8102e;--snow:#f7f9fb;--gold:#e8b84a;--ink:#10201a;--mute:#566a61;--line:#d9e2dd}
-*{box-sizing:border-box}
-body{margin:0;background:var(--pine);background-image:radial-gradient(circle at 20% 0,#1d5a43 0,transparent 45%);color:var(--ink);font-family:Nunito,system-ui,sans-serif;line-height:1.5}
-.wrap{max-width:600px;margin:0 auto;padding:0 16px 56px}
-/* gift tag header: the one bold moment */
-.tagwrap{display:flex;flex-direction:column;align-items:center;padding-top:8px}
-.string{width:3px;height:56px;background:var(--gold)}
-.tag{position:relative;background:var(--snow);width:100%;max-width:420px;padding:34px 26px 26px;clip-path:polygon(10% 0,90% 0,100% 12%,100% 100%,0 100%,0 12%);text-align:center;transform:rotate(-1.5deg)}
-.tag::before{content:"";position:absolute;top:12px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--pine);box-shadow:inset 0 0 0 3px var(--gold)}
-.to{font-family:Fraunces,Georgia,serif;font-weight:600;color:var(--mute);margin:10px 0 0}
-h1{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:2.3rem;line-height:1.05;margin:6px 0 10px;color:var(--berry)}
-.when{font-weight:700;margin:0}
-.where{color:var(--mute);margin:2px 0 0}
-.quip{color:var(--snow);text-align:center;margin:22px 0 6px;font-style:italic;opacity:.9}
-.card{background:var(--snow);border-radius:18px;padding:20px;margin:16px 0}
-.card h2{font-family:Fraunces,Georgia,serif;font-size:1.3rem;margin:0 0 2px;color:var(--pine)}
-.hint{color:var(--mute);font-size:.9rem;margin:0 0 6px}
-.q{display:block;font-weight:700;margin:16px 0 6px}
-input[type=text],textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
-input[type=text]:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
-textarea{min-height:68px;resize:vertical}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
+:root{--red:#c1272d;--redd:#8f1a20;--green:#1e5b45;--greenl:#e6f1ea;--snow:#fffdfa;--ink:#233a30;--mute:#6b7f74;--line:#dfe9e2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(#eaf4ee,#fffdfa 55%);color:var(--ink);font-family:Nunito,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;pointer-events:none}
+#snow{z-index:1}#burst{z-index:9}
+.garland{position:fixed;top:0;left:0;right:0;height:38px;z-index:3;pointer-events:none}
+.garland svg{width:100%;height:100%;display:block}
+.hills{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:2;pointer-events:none}
+.hills svg{width:100%;height:100%;display:block}
+.app{position:relative;z-index:4;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 46px) 16px calc(env(safe-area-inset-bottom,0px) + 56px)}
+/* candy cane progress */
+.prog{display:flex;align-items:center;gap:10px;margin-bottom:12px;transition:opacity .3s}
+.track{position:relative;flex:1;height:14px;border-radius:99px;background:#fff;border:2px solid var(--line)}
+.fill{height:100%;width:0;border-radius:99px;background:repeating-linear-gradient(-45deg,var(--red) 0 8px,#fff 8px 16px);transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.santa-m{position:absolute;top:-13px;left:0;font-size:1.35rem;transform:translateX(-50%);transition:left .5s cubic-bezier(.3,1.4,.5,1)}
+.count{font:600 .85rem Fredoka,sans-serif;color:var(--green);min-width:38px;text-align:right}
+.stage{flex:1;min-height:0;position:relative}
+.step{position:absolute;inset:0;display:none;flex-direction:column;background:var(--snow);border-radius:28px;box-shadow:0 14px 40px rgba(30,91,69,.18),0 0 0 2px #fff,0 0 0 4px var(--greenl);padding:20px 20px 16px;overflow-y:auto}
+.step.active{display:flex;animation:in .45s cubic-bezier(.2,1,.3,1)}
+.step.back.active{animation:inb .45s cubic-bezier(.2,1,.3,1)}
+@keyframes in{from{opacity:0;transform:translateX(50px) scale(.97)}}
+@keyframes inb{from{opacity:0;transform:translateX(-50px) scale(.97)}}
+.badge{width:68px;height:68px;border-radius:50%;background:var(--greenl);display:grid;place-items:center;font-size:2.1rem;margin:0 auto 8px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+h1,h2{font-family:Fredoka,sans-serif;font-weight:700;margin:0;color:var(--red);line-height:1.1;text-align:center}
+h1{font-size:2rem}h2{font-size:1.6rem}
+.sub{color:var(--mute);margin:6px 0 10px;text-align:center;font-weight:600}
+.q{display:block;font:600 1rem Fredoka,sans-serif;color:var(--green);margin:12px 0 6px}
+input[type=text],textarea{width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:#fff;font:700 16px Nunito,sans-serif;color:var(--ink);transition:.2s}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px var(--greenl)}
+textarea{min-height:84px;resize:none}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.opts.col{flex-direction:column}
 .opts label{cursor:pointer}
 .opts input{position:absolute;opacity:0;pointer-events:none}
-.opts span{display:inline-block;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff}
-.opts input:checked+span{background:var(--berry);border-color:var(--berry);color:#fff}
-.opts input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
-input[type=range]{width:100%;accent-color:var(--berry)}
-.scale{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mute)}
-#santaBox,.hide{display:none}
-#santaBox{margin-top:10px;padding:12px;border-radius:12px;background:#fff;border:2px dashed var(--berry)}
-#santaBox a{color:var(--berry);font-weight:700}
-button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:14px 18px;background:var(--berry);color:#fff;width:100%;margin-top:6px;font-size:1.05rem}
-button:disabled{opacity:.6;cursor:wait}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-#err{color:#b00020;font-weight:700;margin:10px 0 0;min-height:1.2em}
-#thanks{display:none;text-align:center}
-#thanks h2{font-size:1.7rem;color:var(--berry)}
+.opts span{display:block;padding:13px 16px;border:2px solid var(--line);border-radius:18px;background:#fff;font-weight:800;text-align:center;transition:.18s}
+.opts input:checked+span{background:var(--red);border-color:var(--red);color:#fff;animation:pop .4s cubic-bezier(.3,1.6,.5,1);box-shadow:0 5px 0 var(--redd)}
+.opts input:focus-visible+span{outline:3px solid var(--green)}
+@keyframes pop{40%{transform:scale(1.1) rotate(-1.5deg)}}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.scale{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--mute);font-weight:700}
+.scale b{font:700 1.5rem Fredoka,sans-serif;color:var(--red)}
+.santa{display:none;margin-top:12px;padding:12px 14px;border:2px dashed var(--red);border-radius:16px;background:#fff5f5;text-align:center;font-weight:700}
+.santa.show{display:block;animation:pop .45s}
+.santa a{color:var(--red);font-weight:800}
+.tip{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--greenl);color:var(--green);font-weight:700;font-size:.92rem;text-align:center}
+.nav{display:flex;gap:10px;margin-top:auto;padding-top:14px}
+button{font:600 1.1rem Fredoka,sans-serif;cursor:pointer;border:0;border-radius:18px;padding:15px}
+.next{flex:1;background:var(--red);color:#fff;box-shadow:0 5px 0 var(--redd);transition:.1s}
+.next:active{transform:translateY(4px);box-shadow:0 1px 0 var(--redd)}
+.prev{background:var(--greenl);color:var(--green);padding:15px 20px}
+button:disabled{opacity:.6}
+button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.err{color:#b00020;font-weight:800;font-size:.9rem;min-height:1.1em;margin:6px 0 0;text-align:center}
 .hp{position:absolute;left:-9999px}
+.center{align-items:center;justify-content:center;text-align:center}
+.center .nav{width:100%;margin-top:14px}
+.tree{width:120px;height:130px;margin-bottom:4px;animation:bob 3.4s ease-in-out infinite;transform-origin:50% 100%}
+.star{animation:twinkle 1.6s ease-in-out infinite;transform-origin:60px 14px}
+@keyframes twinkle{50%{transform:scale(1.25) rotate(12deg);opacity:.8}}
+.orn{animation:twinkle 2.2s ease-in-out infinite}
+.when{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 0}
+.when span{background:var(--greenl);color:var(--green);font-weight:800;padding:8px 14px;border-radius:99px;font-size:.92rem}
+.tag{font:500 1rem Fredoka,sans-serif;color:var(--mute);margin:6px 0 0}
+.nav.col{flex-direction:column}
+.ghost{background:var(--greenl);color:var(--green)}
+.linkbtn{display:block;text-decoration:none;background:var(--green);color:#fff;font:600 1.05rem Fredoka,sans-serif;padding:13px;border-radius:16px;box-shadow:0 4px 0 #134031;margin:8px 0}
+.back-note{font-size:.88rem;color:var(--ink);font-weight:800;background:#fff;border-radius:12px;padding:8px 10px}
+.perks{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:7px}
+.perks li{background:var(--greenl);color:var(--green);font-weight:800;border-radius:14px;padding:9px 12px;text-align:left}
+.meter{display:block;margin-top:12px;padding:10px 12px;border-radius:16px;background:var(--greenl)}
+.mt{font:600 .95rem Fredoka,sans-serif;color:var(--green);text-align:center}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:#fff;margin:6px 0}
+.bar i{display:block;height:100%;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+.bar i:first-child{background:var(--red)}.bar i:last-child{background:var(--green)}
+.ml{display:flex;justify-content:space-between;font-weight:800;font-size:.85rem}
+.mn{text-align:center;font-weight:800;font-size:.85rem;color:var(--redd);margin-top:4px}
+.photo-btn{display:block;width:100%;text-align:center;background:var(--greenl);color:var(--green);border:2px dashed var(--green);border-radius:18px;padding:14px;font:600 1.05rem Fredoka,sans-serif;cursor:pointer;margin-top:6px}
+#prev-img{display:none;width:100%;max-height:150px;object-fit:cover;border-radius:16px;margin-top:8px;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.fine{font-size:.8rem;color:var(--mute);text-align:center;font-weight:700;margin:6px 0 0}
+.big{font-size:1.15rem;font-weight:800;color:var(--red);text-align:center;margin:10px 0 0}
+@media (max-height:640px){h1{font-size:1.6rem}h2{font-size:1.35rem}.badge{width:52px;height:52px;font-size:1.6rem}.tree{width:90px;height:98px}.opts span{padding:10px 14px}.q{margin:8px 0 4px}.app{padding-bottom:40px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#snow{display:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="tagwrap">
-    <div class="string"></div>
-    <div class="tag">
-      <h1>Christmas Party, with Games</h1>
-      <p class="when">[Friday, 25th Dec 2026] at [7PM]</p>
-      <p class="where">[121 34TH ST / Union City]</p>
-    </div>
-  </div>
-  <p class="quip">Good food. Terrible sweaters. A medal ceremony nobody asked for.</p>
+<canvas id="snow" aria-hidden="true"></canvas><canvas id="burst" aria-hidden="true"></canvas>
+<div class="garland" aria-hidden="true"><svg><defs><pattern id="g" width="64" height="38" patternUnits="userSpaceOnUse"><path d="M0 0H64V12Q48 34 32 12Q16 34 0 12Z" fill="#1e5b45"/><path d="M8 10q6-12 12 0q-6 8-12 0Z" fill="#2f7a5c"/><path d="M40 10q6-12 12 0q-6 8-12 0Z" fill="#2f7a5c"/><circle cx="32" cy="20" r="5" fill="#c1272d"/><circle cx="2" cy="15" r="3.5" fill="#c1272d"/><circle cx="62" cy="15" r="3.5" fill="#c1272d"/></pattern></defs><rect width="100%" height="100%" fill="url(#g)"/></svg></div>
+<div class="hills" aria-hidden="true"><svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice"><path d="M0 70Q80 30 170 66T400 52V120H0Z" fill="#cfe6d8"/><path d="M0 92Q110 58 220 88T400 78V120H0Z" fill="#fff"/><g fill="#2f7a5c"><path d="M40 84l12-30 12 30z"/><path d="M44 74l8-22 8 22z" fill="#1e5b45"/><path d="M330 82l10-26 10 26z"/><path d="M350 90l8-20 8 20z" fill="#1e5b45"/></g><circle cx="52" cy="58" r="2.5" fill="#c1272d"/><circle cx="340" cy="60" r="2.5" fill="#c1272d"/></svg></div>
 
-  <form id="f" autocomplete="off">
-    <div class="card">
+<div class="app">
+  <div class="prog" id="prog" style="opacity:0"><div class="track"><div class="fill" id="fill"></div><div class="santa-m" id="sm">🎅</div></div><div class="count" id="cnt"></div></div>
+  <form class="stage" id="f" autocomplete="off" novalidate>
+
+    <section class="step center">
+      <svg class="tree" viewBox="0 0 120 130" aria-hidden="true"><g class="star"><path d="M60 2l4.5 9.5 10.5 1.2-7.8 7.2 2.2 10.4L60 25l-9.4 5.3 2.2-10.4-7.8-7.2 10.5-1.2z" fill="#f4c542"/></g><path d="M60 22L30 62h60z" fill="#2f7a5c"/><path d="M60 44L24 90h72z" fill="#1e5b45"/><path d="M60 68L16 118h88z" fill="#2f7a5c"/><rect x="52" y="116" width="16" height="12" rx="3" fill="#8b5a3c"/><circle class="orn" cx="52" cy="50" r="4.5" fill="#c1272d"/><circle class="orn" cx="40" cy="80" r="5" fill="#fff"/><circle class="orn" cx="76" cy="76" r="5" fill="#c1272d"/><circle class="orn" cx="62" cy="102" r="5" fill="#fff"/><circle class="orn" cx="30" cy="106" r="4.5" fill="#c1272d"/><circle class="orn" cx="90" cy="104" r="4.5" fill="#fff"/></svg>
+      <h1>You’re invited to our Christmas Party!</h1>
+      <p class="tag">Good food. Terrible sweaters. A medal ceremony nobody asked for.</p>
+      <div class="when"><span>📅 [Friday, 25th Dec]</span><span>🕖 [7 PM]</span><span>📍 [121 34TH ST, Union city]</span></div>
+      <div class="nav"><button type="button" class="next" data-next>Open your invitation 🎁</button></div>
+    </section>
+
+    <section class="step">
+      <div class="badge">🎅</div>
       <h2>First things first</h2>
-      <label class="q" for="name">Your name</label>
-      <input type="text" id="name" name="name" required placeholder="So the medals get engraved correctly">
+      <label class="q" for="name">What’s your name?</label>
+      <input type="text" id="name" name="name" placeholder="So the medals get engraved right">
+      <input type="text" class="hp" name="website" tabindex="-1" aria-hidden="true">
       <label class="q">Are you in?</label>
-      <div class="opts">
+      <div class="opts col">
         <label><input type="radio" name="attending" value="Yes, obviously"><span>🎉 Yes, obviously</span></label>
         <label><input type="radio" name="attending" value="Maybe, convince me"><span>🤔 Maybe, convince me</span></label>
         <label><input type="radio" name="attending" value="Can't make it"><span>😢 Can’t make it</span></label>
       </div>
-      <input type="text" class="hp" name="website" tabindex="-1" aria-hidden="true">
-    </div>
+      <p class="err" data-err></p>
+      <div class="nav"><button type="button" class="prev" data-prev>←</button><button type="button" class="next" data-next>Next</button></div>
+    </section>
 
-    <div id="more">
-      <div class="card">
-        <h2>The potluck</h2>
-        <p class="hint">Bring something. Anything. Your future self will thank you.</p>
-        <label class="q">What are you bringing?</label>
-        <div class="opts">
-          <label><input type="radio" name="category" value="Savoury"><span>🥘 Savoury</span></label>
-          <label><input type="radio" name="category" value="Sweet"><span>🍪 Sweet</span></label>
-          <label><input type="radio" name="category" value="Drinks"><span>🥤 Drinks</span></label>
-          <label><input type="radio" name="category" value="Surprise me"><span>🎲 Surprise me</span></label>
-        </div>
-        <input type="text" name="dish" style="margin-top:8px" placeholder="The actual dish (or “my famous nothing”)">
-        <label class="q" for="diet">Allergies or dietary needs</label>
-        <input type="text" id="diet" name="dietary" placeholder="Or “none, I eat everything”">
+    <section class="step" id="s-pls">
+      <div class="badge" id="plsE">😱</div>
+      <h2 id="plsT"></h2>
+      <p class="sub" id="plsS"></p>
+      <ul class="perks"><li>🏅 A medal ceremony in your honour</li><li>🍕 Food you didn’t have to cook</li><li>🎁 Gifts, games and good chaos</li></ul>
+      <p class="err" id="plsErr"></p>
+      <div class="nav col"><button type="button" class="next" id="plsYes"></button><button type="button" class="ghost" id="plsNo"></button></div>
+    </section>
+
+    <section class="step" id="s-pot">
+      <div class="badge">🍕</div>
+      <h2>The potluck</h2>
+      <p class="sub">🍰 Sweets are handled. No dessert, we will know.<br> Pleaseeee bring a real food not just snacks. Last potluck nobody’s stomach got filled and we’re still not over it.</p>
+      <div class="opts">
+        <label><input type="radio" name="category" value="Savoury"><span>🥘 Savoury / main</span></label>
+        <label><input type="radio" name="category" value="Drinks"><span>🥤 Drinks</span></label>
       </div>
+      <div class="meter" id="meter"><div class="mt" id="mt"></div><div class="bar"><i id="b1"></i><i id="b2"></i></div><div class="ml"><span id="l1"></span><span id="l2"></span></div><div class="mn" id="mn"></div></div>
+      <div class="nav"><button type="button" class="prev" data-prev>←</button><button type="button" class="next" data-next>Next</button></div>
+    </section>
 
-      <div class="card">
-        <h2>Secret Santa</h2>
-        <p class="hint">$25 budget. Everyone gets matched with someone new.</p>
-        <div class="opts">
-          <label><input type="radio" name="santa" value="Yes"><span>🎅 I’m in</span></label>
-          <label><input type="radio" name="santa" value="No"><span>🙅 Not this year</span></label>
-        </div>
-        <div id="santaBox">Great! Sign up for the gift exchange and add your wish list here:<br>
-          <a id="elfLink" href="#" target="_blank" rel="noopener">Join on Elfster</a></div>
+    <section class="step" id="s-santa">
+      <div class="badge">🎁</div>
+      <h2>Secret Santa?</h2>
+      <p class="sub">$25 budget. You buy for someone new, and someone buys for you.</p>
+      <div class="opts col">
+        <label><input type="radio" name="santa" value="Yes"><span>🎅 I’m in!</span></label>
+        <label><input type="radio" name="santa" value="No"><span>🙅 Not this year</span></label>
       </div>
+      <div class="santa" id="santaBox">Awesome! Sign up for the gift exchange first:
+        <a class="linkbtn" id="elfLink" href="#" target="_blank" rel="noopener">1. Open Elfster 🎅</a>
+        <div class="back-note">2. After signing up to Elfster pls come back to this link and click Done </div></div>
+      <div class="nav"><button type="button" class="prev" data-prev>←</button><button type="button" class="next" id="santaNext" data-next>Next</button></div>
+    </section>
 
-      <div class="card">
-        <h2>The fun bit</h2>
-        <p class="hint">Optional, but the best answers may win an award.</p>
-        <label class="q">Ugly sweater commitment</label>
-        <div class="opts">
-          <label><input type="radio" name="sweater" value="Full tragedy"><span>🧶 Full tragedy</span></label>
-          <label><input type="radio" name="sweater" value="Subtle festive"><span>✨ Subtle festive</span></label>
-          <label><input type="radio" name="sweater" value="I refuse"><span>😎 I refuse</span></label>
-        </div>
-        <label class="q" for="comp">How competitive are you?</label>
-        <input type="range" id="comp" name="competitive" min="1" max="10" value="5">
-        <div class="scale"><span>1 · here for snacks</span><b id="compv">5</b><span>10 · I will cheat</span></div>
-        <label class="q">Your role at the party</label>
-        <div class="opts">
-          <label><input type="radio" name="role" value="Snack inspector"><span>🧐 Snack inspector</span></label>
-          <label><input type="radio" name="role" value="Photographer"><span>📸 Photographer</span></label>
-          <label><input type="radio" name="role" value="Game referee"><span>🏅 Game referee</span></label>
-          <label><input type="radio" name="role" value="Agent of chaos"><span>🌪️ Agent of chaos</span></label>
-        </div>
-        <label class="q" for="take">Your hottest Christmas take</label>
-        <input type="text" id="take" name="hot_take" placeholder="e.g. Die Hard is a Christmas movie. Defend it.">
-        <label class="q" for="fact">One fun fact nobody here knows about you</label>
-        <input type="text" id="fact" name="fun_fact" placeholder="Used in a “who is it?” game. Make it good.">
+    <section class="step" id="s-red">
+      <div class="badge">❤️</div>
+      <h2>Dress code: RED</h2>
+      <p class="sub">Not “a hint of red”. Not “burgundy-ish”. RED. Sweater, socks, hat, lipstick, we don’t care, but you WILL wear it. No entry if you dont wear RED.Its that serious. </p>
+      <div class="opts col">
+        <label><input type="radio" name="red" value="Sworn to wear red"><span>🫡 I solemnly swear to wear red</span></label>
+        <label><input type="radio" name="red" value="Even MORE red"><span>🔴 I’ll wear EVEN MORE red</span></label>
       </div>
-    </div>
+      <div class="nav"><button type="button" class="prev" data-prev>←</button><button type="button" class="next" data-next>Next</button></div>
+    </section>
 
-    <div class="card">
-      <label class="q" for="note" style="margin-top:0">Anything else? (plus one, a ride, confessions)</label>
-      <textarea id="note" name="notes"></textarea>
-      <p id="err" role="alert"></p>
-      <button type="submit" id="go">Send my RSVP 🎁</button>
-    </div>
+    <section class="step" id="s-comp">
+      <div class="badge">🏆</div>
+      <h2>How competitive are you?</h2>
+      <p class="sub">We’re running a Xmas Olympics. Teams will be balanced accordingly.</p>
+      <input type="range" id="comp" name="competitive" min="1" max="10" value="5">
+      <div class="scale"><span>here for snacks</span><b id="compv">5</b><span>I will cheat</span></div>
+      <div class="nav"><button type="button" class="prev" data-prev>←</button><button type="button" class="next" data-next>Next</button></div>
+    </section>
+
+    <section class="step" id="s-photo">
+      <div class="badge">📸</div>
+      <h2>Say cheese!</h2>
+      <p class="sub">Upload a group picture with someone you are coming to this party with. Please dont upload random shit 😭, upload nice picture, thx. </p>
+      <input type="file" id="pic" accept="image/*" hidden>
+      <label class="photo-btn" for="pic" id="picBtn">📷 Choose a photo</label>
+      <img id="prev-img" alt="Your chosen photo">
+      <input type="text" name="notes" style="margin-top:10px" placeholder="Anything else? (plus one, allergies…)">
+      <p class="fine">No photo handy? You can still send your RSVP.</p>
+      <p class="err" id="sendErr"></p>
+      <div class="nav"><button type="button" class="prev" data-prev>←</button><button type="submit" class="next" id="go">Send my RSVP 🎁</button></div>
+    </section>
+
+    <section class="step center" id="thanks">
+      <div class="badge" style="width:90px;height:90px;font-size:2.8rem">🎅</div>
+      <h2 id="tt">You’re on the Nice List!</h2>
+      <p class="sub" id="tm">Got it. See you there!</p>
+    </section>
   </form>
-
-  <div class="card" id="thanks">
-    <h2 id="tt">You’re on the Nice List! 🎅</h2>
-    <p id="tm">Got it. See you there!</p>
-  </div>
 </div>
 
 <script>
 // ===== EDIT THESE TWO LINES =====
 var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzc9eI1HuqM1pkYgZHkwa04rnpHuM0pdh9vB_k4-dhE-VLCYdB68fxbQG_NxO5BtOf8eg/exec";
-var ELFSTER_URL = "PASTE_YOUR_ELFSTER_LINK_HERE";
+var ELFSTER_URL = "https://www.elfster.com/gift-exchanges/05f48cab-a53e-42f7-903c-abac68498ac0/?join=mdvm";
 // ================================
 var $ = function (s) { return document.querySelector(s); };
-var f = $("#f");
+var f = $("#f"), steps = [].slice.call(document.querySelectorAll(".step")), cur = 0;
+var WHO=1, PLS=2, POT=3, SANTA=4, RED=5, COMP=6, PHOTO=7, DONE=8;
+var PI = {1:1, 2:1, 3:2, 4:3, 5:4, 6:5, 7:6}, TOTAL = 6, poll = null, photo = "";
+var live = SCRIPT_URL.indexOf("http") === 0;
 $("#elfLink").href = ELFSTER_URL;
 function val(n){ var r = f.querySelector('input[name="'+n+'"]:checked'); return r ? r.value : ""; }
+function setRadio(n, v){ var r = f.querySelector('input[name="'+n+'"][value="'+v+'"]'); if (r) r.checked = true; }
+function collect(){ return { name: f.name.value.trim(), attending: val("attending"), category: val("category"), santa: val("santa"), red: val("red"), competitive: f.competitive.value, notes: f.notes.value.trim() }; }
+function save(){ try { localStorage.setItem("xmasRsvp", JSON.stringify({ d: collect(), cur: cur })); } catch(e){} }
+function restore(){
+  try {
+    var o = JSON.parse(localStorage.getItem("xmasRsvp") || "null"); if (!o) return false;
+    var d = o.d; f.name.value = d.name || ""; f.notes.value = d.notes || "";
+    f.competitive.value = d.competitive || 5; $("#compv").textContent = f.competitive.value;
+    ["attending","category","santa","red"].forEach(function(k){ if (d[k]) setRadio(k, d[k]); });
+    santaUI();
+    if (o.cur > 0 && o.cur < DONE) { show(o.cur === PLS ? WHO : o.cur); return true; }
+  } catch(e){}
+  return false;
+}
+function show(n, back){
+  steps[cur].classList.remove("active", "back");
+  cur = n;
+  steps[cur].classList.toggle("back", !!back);
+  steps[cur].classList.add("active");
+  var pi = PI[cur] || 0, p = Math.max(0, pi - 1) / (TOTAL - 1) * 100;
+  $("#fill").style.width = p + "%"; $("#sm").style.left = p + "%";
+  $("#cnt").textContent = pi + "/" + TOTAL;
+  $("#prog").style.opacity = pi ? 1 : 0;
+  clearInterval(poll);
+  if (cur === POT) { loadCounts(); poll = setInterval(loadCounts, 8000); }
+  if (cur < DONE) save();
+}
+function next(){
+  if (cur === WHO) {
+    var err = steps[WHO].querySelector("[data-err]");
+    if (!$("#name").value.trim() || !val("attending")) { err.textContent = "Add your name and pick an answer."; return; }
+    err.textContent = "";
+    if (val("attending") === "Yes, obviously") show(POT);
+    else { mode = val("attending") === "Maybe, convince me" ? "maybe" : "no"; round = 0; renderPls(); show(PLS); }
+    return;
+  }
+  var map = {}; map[0]=WHO; map[POT]=SANTA; map[SANTA]=RED; map[RED]=COMP; map[COMP]=PHOTO;
+  if (map[cur] !== undefined) show(map[cur]);
+}
+function prev(){
+  var map = {}; map[WHO]=0; map[POT]=WHO; map[SANTA]=POT; map[RED]=SANTA; map[COMP]=RED; map[PHOTO]=COMP;
+  if (map[cur] !== undefined) show(map[cur], true);
+}
+document.querySelectorAll("[data-next]").forEach(function(b){ b.addEventListener("click", next); });
+document.querySelectorAll("[data-prev]").forEach(function(b){ b.addEventListener("click", prev); });
+
+// please-come loop: 3 asks, then it's a no
+var mode = "no", round = 0;
+var P_T = ["Please come 🥺", "Pleeease come 🥺🥺", "PLEASE. COME. 🥺🥺🥺"], P_E = ["😱", "🥹", "😭"];
+var P_S = {
+  no: ["Wait, WHAT?! Rude. The medals already have your name on them and Santa is crying into his eggnog.", "Have you considered free food, games and zero responsibilities? We’ll even save you a seat.", "Last chance. The cookies are sad. Santa is typing a very long, very emotional message."],
+  maybe: ["“Maybe” is just a “yes” in disguise. We’ve already saved you a spot.", "Your other plans can’t possibly beat games, gifts and free snacks. We checked.", "Final plea. We will love you forever and also remember this."]
+};
+var P_Y = ["Fine, I’m coming 🎉", "Okay okay, you win 🎉", "Ugh, FINE, I’m in 🎉"], P_N = ["Still no 💔", "Still no, sorry 😔", "No, final answer"];
+function renderPls(){
+  $("#plsE").textContent = P_E[round]; $("#plsT").textContent = P_T[round]; $("#plsS").textContent = P_S[mode][round];
+  $("#plsYes").textContent = P_Y[round]; $("#plsNo").textContent = P_N[round]; $("#plsErr").textContent = "";
+}
+$("#plsYes").addEventListener("click", function(){ setRadio("attending", "Yes, obviously"); burst(innerWidth/2, innerHeight/2, 70); show(POT); });
+$("#plsNo").addEventListener("click", function(){
+  if (round < 2) { round++; renderPls(); var s = steps[PLS]; s.classList.remove("active"); void s.offsetWidth; s.classList.add("active"); return; }
+  setRadio("attending", "Can't make it"); photo = ""; send($("#plsNo"), $("#plsErr"));
+});
+
+function santaUI(){
+  var y = val("santa") === "Yes";
+  $("#santaBox").classList.toggle("show", y);
+  $("#santaNext").textContent = y ? "Done, continue ✅" : "Next";
+}
+f.querySelectorAll('input[name="santa"]').forEach(function(r){ r.addEventListener("change", function(){ santaUI(); if (val("santa") === "Yes") burst(innerWidth/2, innerHeight/2, 40); }); });
+f.querySelectorAll('input[name="red"]').forEach(function(r){ r.addEventListener("change", function(){ burst(innerWidth/2, innerHeight/2, 40); }); });
 $("#comp").addEventListener("input", function(){ $("#compv").textContent = this.value; });
-f.querySelectorAll('input[name="santa"]').forEach(function(r){
-  r.addEventListener("change", function(){ $("#santaBox").style.display = val("santa") === "Yes" ? "block" : "none"; });
+f.addEventListener("keydown", function(e){
+  if (e.key === "Enter" && e.target.tagName !== "TEXTAREA") { e.preventDefault(); if (cur === PHOTO) f.requestSubmit(); else if (cur !== PLS && cur !== DONE) next(); }
 });
-f.querySelectorAll('input[name="attending"]').forEach(function(r){
-  r.addEventListener("change", function(){ $("#more").style.display = val("attending") === "Can't make it" ? "none" : "block"; });
+
+// photo: shrink on the phone before upload
+$("#pic").addEventListener("change", function(){
+  var file = this.files && this.files[0]; if (!file) return;
+  var img = new Image(), url = URL.createObjectURL(file);
+  img.onload = function(){
+    var r = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    photo = c.toDataURL("image/jpeg", 0.8);
+    $("#prev-img").src = photo; $("#prev-img").style.display = "block";
+    $("#picBtn").textContent = "🔄 Change photo"; $("#sendErr").textContent = "";
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = function(){ $("#sendErr").textContent = "Couldn’t read that photo. Try another one."; };
+  img.src = url;
 });
+
+// live potluck counts (JSONP from the Google Sheet)
+function loadCounts(){
+  if (!live) return;
+  var cb = "cb" + Date.now(), s = document.createElement("script");
+  window[cb] = function(d){ delete window[cb]; s.remove(); renderCounts(d); };
+  s.onerror = function(){ delete window[cb]; s.remove(); };
+  s.src = SCRIPT_URL + (SCRIPT_URL.indexOf("?") > -1 ? "&" : "?") + "callback=" + cb;
+  document.body.appendChild(s);
+}
+function renderCounts(d){
+  d = d || {}; var g = d.guests || 0, sv = d.savoury || 0, dr = d.drinks || 0, t = sv + dr, ps = t ? Math.round(sv / t * 100) : 0, pd = t ? 100 - ps : 0;
+  $("#mt").textContent = g ? g + " guest" + (g === 1 ? "" : "s") + " in so far" : "Be the first to RSVP!";
+  $("#b1").style.width = ps + "%"; $("#b2").style.width = pd + "%";
+  $("#l1").textContent = "🥘 Savoury " + sv + (t ? " (" + ps + "%)" : ""); $("#l2").textContent = "🥤 Drinks " + dr + (t ? " (" + pd + "%)" : "");
+  $("#mn").textContent = !t ? "Nobody has picked yet. Be the food hero! 🦸" : ps < 60 ? "Not enough real food yet! Think main course, not snacks 🍗" : "Food’s looking good. Drinks are welcome too 🥂";
+}
+renderCounts({});
+
+function send(btn, errEl){
+  var d = collect(); if (photo && d.attending !== "Can't make it") d.photo = photo;
+  var old = btn.textContent; btn.disabled = true; btn.textContent = "Wrapping it up…"; errEl.textContent = "";
+  // text/plain avoids a CORS preflight, which Apps Script can't answer
+  fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) })
+    .then(function(){
+      try { localStorage.removeItem("xmasRsvp"); } catch(e){}
+      if (d.attending === "Can't make it") { $("#tt").textContent = "We’ll miss you! 🎄"; $("#tm").textContent = "Thanks for letting us know. Change your mind? Just fill this in again."; }
+      else {
+        $("#tt").textContent = "You’re on the Nice List!";
+        $("#tm").textContent = d.santa === "Yes" ? "Got it! Don’t forget to wear RED and finish your Secret Santa sign-up on Elfster." : "Got it! Don’t forget to wear RED. See you there!";
+        setTimeout(function(){ burst(innerWidth/2, innerHeight/2.4, 120); }, 250);
+      }
+      show(DONE);
+    })
+    .catch(function(){ btn.disabled = false; btn.textContent = old; errEl.textContent = "That didn’t send. Check your connection and try again."; });
+}
 f.addEventListener("submit", function(e){
   e.preventDefault();
-  $("#err").textContent = "";
-  if (f.website.value) return; // honeypot: bots only
-  if (!f.name.value.trim() || !val("attending")) { $("#err").textContent = "Add your name and tell us if you’re coming."; return; }
-  var data = {
-    name: f.name.value.trim(), attending: val("attending"),
-    category: val("category"), dish: f.dish.value.trim(), dietary: f.dietary.value.trim(),
-    santa: val("santa"), sweater: val("sweater"), competitive: f.competitive.value,
-    role: val("role"), hot_take: f.hot_take.value.trim(), fun_fact: f.fun_fact.value.trim(),
-    notes: f.notes.value.trim()
-  };
-  var b = $("#go"); b.disabled = true; b.textContent = "Wrapping it up…";
-  // text/plain avoids a CORS preflight, which Apps Script can't answer
-  fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) })
-    .then(function(){
-      f.style.display = "none"; $("#thanks").style.display = "block";
-      if (data.attending === "Can't make it") { $("#tt").textContent = "We’ll miss you! 🎄"; $("#tm").textContent = "Thanks for letting us know."; }
-      else if (data.santa === "Yes") { $("#tm").innerHTML = 'Got it. Don’t forget to <a href="' + ELFSTER_URL + '" target="_blank" rel="noopener">join the Secret Santa on Elfster</a>.'; }
-      window.scrollTo(0, 0);
-    })
-    .catch(function(){ b.disabled = false; b.textContent = "Send my RSVP 🎁"; $("#err").textContent = "That didn’t send. Check your connection and try again."; });
+  if (f.website.value) return; // honeypot
+  send($("#go"), $("#sendErr"));
 });
+if (!restore()) show(0);
+
+// falling snow
+(function(){
+  var c = $("#snow"), x = c.getContext("2d"), W, H, fl = [];
+  function size(){ W = c.width = innerWidth; H = c.height = innerHeight; }
+  size(); addEventListener("resize", size);
+  var cols = ["rgba(30,91,69,.22)", "rgba(193,39,45,.2)", "rgba(255,255,255,.95)"];
+  for (var i = 0; i < 55; i++) fl.push({x: Math.random()*W, y: Math.random()*H, r: 2+Math.random()*3.5, s: .35+Math.random()*.9, d: Math.random()*6, c: cols[i % 3]});
+  (function tick(){
+    x.clearRect(0, 0, W, H);
+    fl.forEach(function(p){ p.y += p.s; p.d += .012; p.x += Math.sin(p.d)*.45;
+      if (p.y > H + 6) { p.y = -6; p.x = Math.random()*W; }
+      x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.3); x.fill(); });
+    requestAnimationFrame(tick);
+  })();
+})();
+
+// confetti burst
+var bc = $("#burst"), bx = bc.getContext("2d"), parts = [], running = false;
+function bsize(){ bc.width = innerWidth; bc.height = innerHeight; } bsize(); addEventListener("resize", bsize);
+function burst(cx, cy, n){
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  var cols = ["#c1272d", "#1e5b45", "#2f7a5c", "#f4c542", "#ffffff", "#e8434a"];
+  for (var i = 0; i < n; i++) { var a = Math.random()*6.3, v = 3+Math.random()*7;
+    parts.push({x: cx, y: cy, vx: Math.cos(a)*v, vy: Math.sin(a)*v - 4, w: 6+Math.random()*6, h: 4+Math.random()*5, r: Math.random()*6, vr: (Math.random()-.5)*.4, c: cols[i % cols.length], life: 90}); }
+  if (!running) { running = true; loop(); }
+}
+function loop(){
+  bx.clearRect(0, 0, bc.width, bc.height);
+  parts = parts.filter(function(p){ return p.life > 0; });
+  parts.forEach(function(p){ p.x += p.vx; p.y += p.vy; p.vy += .25; p.vx *= .99; p.r += p.vr; p.life--;
+    bx.save(); bx.globalAlpha = Math.min(1, p.life/30); bx.translate(p.x, p.y); bx.rotate(p.r); bx.fillStyle = p.c; bx.fillRect(-p.w/2, -p.h/2, p.w, p.h); bx.restore(); });
+  if (parts.length) requestAnimationFrame(loop); else { running = false; bx.clearRect(0, 0, bc.width, bc.height); }
+}
 </script>
 </body>
 </html>
